@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LiveMira Clone — Rương & Túi</title>
+<style>
+:root{--bg:#0f0f13;--card:#1a1a22;--accent:#ff2d55;--gold:#ffd700;--green:#00e676;--orange:#ff9100;--text:#f0f0f5;--muted:#888}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding:12px;min-height:100vh}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.logo{font-size:1.35rem;font-weight:800;color:var(--accent)}
+.badge{background:linear-gradient(90deg,#ff2d55,#ff8a00);color:#fff;padding:4px 10px;border-radius:20px;font-size:.72rem;font-weight:700}
+.status{font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:p 1.3s infinite}
+@keyframes p{0%,100%{opacity:1}50%{opacity:.35}}
+.keybox{background:var(--card);border:1px dashed #333;border-radius:12px;padding:14px;margin-bottom:14px}
+.keybox input{width:100%;padding:11px;background:#111;border:1px solid #333;border-radius:8px;color:#fff;margin:8px 0;font-size:.95rem}
+.keybox button{width:100%;padding:11px;background:var(--accent);border:none;border-radius:8px;color:#fff;font-weight:700;cursor:pointer}
+.msg{font-size:.82rem;margin-top:6px}
+.tabs{display:flex;gap:7px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px}
+.tab{padding:8px 14px;background:var(--card);border:1px solid #2a2a35;border-radius:20px;color:var(--muted);font-size:.88rem;white-space:nowrap;cursor:pointer}
+.tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.filters{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.fbtn{padding:6px 11px;background:#222;border:1px solid #444;border-radius:8px;color:var(--text);font-size:.8rem;cursor:pointer}
+.fbtn.on{border-color:var(--gold);color:var(--gold)}
+.list{display:flex;flex-direction:column;gap:9px}
+.card{background:var(--card);border-radius:12px;padding:13px;display:flex;justify-content:space-between;align-items:center;border:1px solid #252530;position:relative}
+.card.locked{opacity:.52}
+.left{flex:1;min-width:0}
+.time{font-size:1.08rem;font-weight:800;color:var(--green)}
+.time.wait{color:var(--orange)}
+.user{font-size:.93rem;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:.78rem;color:var(--muted)}
+.coins{color:var(--gold);font-weight:700}
+.btn{background:var(--accent);color:#fff;border:none;padding:9px 14px;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.btn:disabled{background:#3a3a45;color:#888;cursor:not-allowed}
+.tag{position:absolute;top:7px;right:7px;background:#2a2a35;color:#999;font-size:.68rem;padding:2px 6px;border-radius:4px}
+.foot{margin-top:28px;text-align:center;font-size:.72rem;color:var(--muted);line-height:1.5}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">LiveMira · Clone</div>
+  <div class="status"><div class="dot"></div><span id="st">Đang cập nhật...</span>
+  <span id="ab" class="badge" style="display:none">ADMIN ∞ KEY</span></div>
+</div>
+
+<div class="keybox" id="kb">
+  <div style="font-size:.88rem">Nhập mã kích hoạt (Plus / Pro / Admin vô hạn)</div>
+  <input type="text" id="ki" placeholder="ADMIN-UNLIMITED-2026" autocomplete="off">
+  <button onclick="act()">Kích hoạt</button>
+  <div class="msg" id="ms"></div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" data-t="all">Tất cả</div>
+  <div class="tab" data-t="chest">▣ Rương</div>
+  <div class="tab" data-t="bag">♧ Túi</div>
+</div>
+
+<div class="filters">
+  <div class="fbtn on" data-f="all">Tất cả</div>
+  <div class="fbtn" data-f="ratio1">Ratio 1</div>
+  <div class="fbtn" data-f="ratio2">Ratio ≥2</div>
+  <div class="fbtn" data-f="big">Rương lớn</div>
+</div>
+
+<div class="list" id="ls"></div>
+<div class="foot">Bản clone chức năng · Key admin vô hạn · Tự refresh live khi hết giờ<br>Không phải trang gốc dichvumxh.net</div>
+
+<script>
+const ADMIN="ADMIN-UNLIMITED-2026";
+const PLUS=["PLUS-001","PLUS-002","PLUS-FREE"];
+const PRO=["PRO-001","PRO-002"];
+let tier=localStorage.getItem("lm_tier")||"free";
+let typ="all", fil="all";
+let lives=[], nid=200;
+const names=["wels","gao5","djvl","rupa","mina","koko","lily","zeus","nova","apex","luna","rex","sky","bolt","neo","kira","vox","zen","fox","rio","haze","quill"];
+const cc=["VN","TW","BR","GB","US","PH","TH","ID","MY","JP","KR"];
+const lv=["D1","D2","C1","B1","A3","S","SS"];
+
+function R(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function P(a){return a[Math.floor(Math.random()*a.length)]}
+
+function mk(){
+  const bag=Math.random()>0.55;
+  const coins=bag?R(15,48):R(18,160);
+  const ratio=Math.random()>0.68?R(2,5):1;
+  return{id:nid++,user:"@"+P(names)+"***"+R(0,9),type:Math.random()>0.42?"chest":"bag",time:R(4,38),coins,ratio,views:R(2,280),country:P(cc),level:P(lv),locked:Math.random()>0.48};
+}
+
+function seed(){lives=[];for(let i=0;i<10;i++)lives.push(mk())}
+
+function see(i){
+  if(tier==="admin"||tier==="pro")return true;
+  if(tier==="plus")return !i.locked||i.ratio<=2;
+  return !i.locked;
+}
+
+function draw(){
+  const box=document.getElementById("ls");box.innerHTML="";
+  let d=lives.filter(l=>{
+    if(typ==="chest"&&l.type!=="chest")return false;
+    if(typ==="bag"&&l.type!=="bag")return false;
+    if(fil==="ratio1"&&l.ratio!==1)return false;
+    if(fil==="ratio2"&&l.ratio<2)return false;
+    if(fil==="big"&&l.coins<50)return false;
+    return true;
+  });
+  d.sort((a,b)=>a.time-b.time);
+  d.forEach(i=>{
+    const ok=see(i);
+    const c=document.createElement("div");
+    c.className="card"+(ok?"":" locked");
+    const tc=i.time<=9?"":"wait";
+    const tt=i.time<=9?`00:${String(i.time).padStart(2,"0")} NỔ NGAY`:`00:${String(i.time).padStart(2,"0")} ĐỢI`;
+    c.innerHTML=`${!ok?`<div class="tag">PLUS / PRO</div>`:""}
+      <div class="left">
+        <div class="time ${tc}">${tt}</div>
+        <div class="user">${ok?i.user:"🔒 @••••••"}</div>
+        <div class="meta">${i.country} ${i.level} · <span class="coins">🪙 ${i.coins} Xu</span> · Ratio ${i.ratio} · 👥 ${i.views}</div>
+      </div>
+      <button class="btn" ${ok?"":"disabled"} onclick="go('${i.user}')">${ok?"Mở LIVE":"Cần key"}</button>`;
+    box.appendChild(c);
+  });
+}
+
+function tick(){
+  lives.forEach(l=>l.time--);
+  lives=lives.filter(l=>l.time>0);
+  while(lives.length<9+R(0,3))lives.push(mk());
+  if(Math.random()>0.75)lives.push(mk());
+  document.getElementById("st").textContent=`Cập nhật ${new Date().toLocaleTimeString("vi-VN")} · ${lives.length} live`;
+  draw();
+}
+
+function act(){
+  const k=document.getElementById("ki").value.trim().toUpperCase();
+  const m=document.getElementById("ms");
+  if(k===ADMIN){tier="admin";m.textContent="✅ Admin key vô hạn — mở hết";m.style.color="#00e676"}
+  else if(PRO.includes(k)){tier="pro";m.textContent="✅ Pro kích hoạt";m.style.color="#00e676"}
+  else if(PLUS.includes(k)){tier="plus";m.textContent="✅ Plus kích hoạt";m.style.color="#00e676"}
+  else{m.textContent="❌ Key không hợp lệ";m.style.color="#ff5252";return}
+  localStorage.setItem("lm_tier",tier);ui();draw();
+}
+
+function ui(){
+  const b=document.getElementById("ab"),p=document.getElementById("kb");
+  if(tier==="admin"){b.style.display="inline-block";p.style.display="none"}
+  else{b.style.display="none";p.style.display="block"}
+}
+
+function go(u){window.open("https://www.tiktok.com/@"+u.replace("@","").replace(/\*/g,""),"_blank")}
+
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));t.classList.add("on");typ=t.dataset.t;draw()});
+document.querySelectorAll(".fbtn").forEach(t=>t.onclick=()=>{document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("on"));t.classList.add("on");fil=t.dataset.f;draw()});
+
+seed();ui();draw();
+setInterval(tick,1000);
+</script>
+</body>
+</html>
